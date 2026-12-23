@@ -25,7 +25,6 @@ import io.github.yuroyami.kiteaudio.codec.tag.TagBundle
 import io.github.yuroyami.kiteaudio.codec.tag.TagField
 import io.github.yuroyami.kiteaudio.core.AudioFormat as KiteAudioFormat
 import java.io.IOException
-import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.min
@@ -173,9 +172,10 @@ object LocalFormatEngine {
 private fun openFileSource(context: Context, uri: Uri): AudioSource {
     val pfd: ParcelFileDescriptor = context.contentResolver.openFileDescriptor(uri, "r")
         ?: throw IOException("cannot open $uri")
-    val file = RandomAccessFile(pfd.fileDescriptor, "r")
-    val channel = file.channel
-    val size = runCatching { channel.size() }.getOrDefault(-1L)
+    val statSize = runCatching { pfd.statSize }.getOrDefault(-1L)
+    val input = ParcelFileDescriptor.AutoCloseInputStream(pfd)
+    val channel = input.channel
+    val size = if (statSize > 0) statSize else runCatching { channel.size() }.getOrDefault(-1L)
     return object : AudioSource {
         override val size: Long = size
         override fun readAt(position: Long, into: ByteArray, offset: Int, count: Int): Int {
@@ -193,8 +193,7 @@ private fun openFileSource(context: Context, uri: Uri): AudioSource {
 
         override fun close() {
             runCatching { channel.close() }
-            runCatching { file.close() }
-            runCatching { pfd.close() }
+            runCatching { input.close() }
         }
     }
 }
