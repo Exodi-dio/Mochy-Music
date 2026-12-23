@@ -215,6 +215,11 @@ sealed class HomeSection(val id: String) {
     data object LiveShows : HomeSection("live_shows")
     data object MusicVideos : HomeSection("music_videos")
     data object RecommendedForYou : HomeSection("recommended_for_you")
+    // local-first home shelves built from the phone's own files
+    data object LocalRecentlyAdded : HomeSection("local_recently_added")
+    data object LocalArtists : HomeSection("local_artists")
+    data object LocalAlbums : HomeSection("local_albums")
+    data object LocalLiked : HomeSection("local_liked")
     data class Category(val categoryId: String) : HomeSection("category_$categoryId")
 
     data class HomePageSection(val index: Int, val title: String) : HomeSection("home_page_section_${index}_$title")
@@ -706,6 +711,10 @@ fun HomeScreen(
     val similarRecommendations by viewModel.similarRecommendations.collectAsStateWithLifecycle()
     val communityPlaylists by viewModel.communityPlaylists.collectAsStateWithLifecycle()
     val recentlyPlayed by viewModel.recentlyPlayed.collectAsStateWithLifecycle()
+    val localRecentlyAdded by viewModel.localRecentlyAdded.collectAsStateWithLifecycle()
+    val localArtists by viewModel.localArtists.collectAsStateWithLifecycle()
+    val localAlbums by viewModel.localAlbums.collectAsStateWithLifecycle()
+    val localLiked by viewModel.localLiked.collectAsStateWithLifecycle()
     val mostPlayedSongsForHome by viewModel.mostPlayedSongsForHome.collectAsStateWithLifecycle()
     val recentHistorySongs by viewModel.recentHistorySongs.collectAsStateWithLifecycle()
     val artistListItems by viewModel.artistListItems.collectAsStateWithLifecycle()
@@ -733,6 +742,8 @@ fun HomeScreen(
 
     val startListeningGridState = rememberTrackGridState()
     val quickPicksLazyGridState = rememberTrackGridState()
+    val localRecentGridState = rememberTrackGridState()
+    val localLikedGridState = rememberTrackGridState()
     val historyGridState = rememberTrackGridState()
     val accountPlaylistsRowState = rememberCardRowState()
     val recommendedForYouGridState = rememberTrackGridState()
@@ -1178,6 +1189,11 @@ fun HomeScreen(
             }
 
             if (recentlyPlayed?.isNotEmpty() == true) list.add(HomeSection.RecentlyPlayed)
+            // local-first shelves: the phone's own music gets the first rows on home
+            if (localRecentlyAdded?.isNotEmpty() == true) list.add(HomeSection.LocalRecentlyAdded)
+            if (localAlbums?.isNotEmpty() == true) list.add(HomeSection.LocalAlbums)
+            if (localArtists?.isNotEmpty() == true) list.add(HomeSection.LocalArtists)
+            if (localLiked?.isNotEmpty() == true) list.add(HomeSection.LocalLiked)
             if (pinnedItems.isNotEmpty()) list.add(HomeSection.Pinned)
             if (userRecommendedSongs.isNotEmpty()) list.add(HomeSection.RecommendedForYou)
             if (mostPlayedSongsForHome?.isNotEmpty() == true) list.add(HomeSection.MostPlayed)
@@ -1501,6 +1517,72 @@ fun HomeScreen(
                                 }
                                 homeItem("pinned_list", revealSeen, "cardRow") {
                                     HomeCardRow("pinned", items, revealSeen, key = { it.id }, content = ytItemCard)
+                                }
+                            }
+                        }
+                        HomeSection.LocalRecentlyAdded -> {
+                            localRecentlyAdded?.takeIf { it.isNotEmpty() }?.let { songs ->
+                                homeItem("local_recent_title", revealSeen, "title") {
+                                    HomeSectionTitle(
+                                        title = stringResource(R.string.library_recently_added),
+                                        onClick = { navController.navigate("library/local/added") },
+                                    )
+                                }
+                                homeItem("local_recent_list", revealSeen, "trackGrid") {
+                                    HomeTrackGrid(
+                                        items = songs,
+                                        state = localRecentGridState,
+                                        rowSpacing = 6.dp,
+                                        columnWidth = trackColumnWidth,
+                                        key = { _, song -> "local_recent_${song.id}" },
+                                        content = trackRow,
+                                    )
+                                }
+                            }
+                        }
+                        HomeSection.LocalAlbums -> {
+                            localAlbums?.takeIf { it.isNotEmpty() }?.let { albums ->
+                                homeItem("local_albums_title", revealSeen, "title") {
+                                    HomeSectionTitle(
+                                        title = stringResource(R.string.albums),
+                                        onClick = { navController.navigate("library/local/albums") },
+                                    )
+                                }
+                                homeItem("local_albums_list", revealSeen, "cardRow") {
+                                    HomeCardRow("local_albums", albums, revealSeen, key = { it.id }, content = localItemCard)
+                                }
+                            }
+                        }
+                        HomeSection.LocalArtists -> {
+                            localArtists?.takeIf { it.isNotEmpty() }?.let { artists ->
+                                homeItem("local_artists_title", revealSeen, "title") {
+                                    HomeSectionTitle(
+                                        title = stringResource(R.string.artists),
+                                        onClick = { navController.navigate("library/local/artists") },
+                                    )
+                                }
+                                homeItem("local_artists_list", revealSeen, "cardRow") {
+                                    HomeCardRow("local_artists", artists, revealSeen, key = { it.id }, content = localItemCard)
+                                }
+                            }
+                        }
+                        HomeSection.LocalLiked -> {
+                            localLiked?.takeIf { it.isNotEmpty() }?.let { songs ->
+                                homeItem("local_liked_title", revealSeen, "title") {
+                                    HomeSectionTitle(
+                                        title = stringResource(R.string.liked),
+                                        onClick = { navController.navigate("auto_playlist/local_liked") },
+                                    )
+                                }
+                                homeItem("local_liked_list", revealSeen, "trackGrid") {
+                                    HomeTrackGrid(
+                                        items = songs,
+                                        state = localLikedGridState,
+                                        rowSpacing = 6.dp,
+                                        columnWidth = trackColumnWidth,
+                                        key = { _, song -> "local_liked_${song.id}" },
+                                        content = trackRow,
+                                    )
                                 }
                             }
                         }

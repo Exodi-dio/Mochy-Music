@@ -30,6 +30,32 @@ internal data class LocalAudioMetadata(
 // reads a file's tags; a file without them gets its title and artist from its file name, never from the link android gave us
 internal fun extractAudioMetadata(context: Context, uri: Uri): LocalAudioMetadata {
     val fromName = LocalFileNames.of(context, uri)?.let(LocalFileNames::guess)
+    // containers android's retriever cannot open (aiff, ape, wavpack, dsd, tta, musepack...) are read by the local format engine
+    if (com.mochyy.mochymusic.playback.formats.LocalFormatEngine.handles(context, uri)) {
+        val engineTags = com.mochyy.mochymusic.playback.formats.LocalFormatEngine.readTags(context, uri)
+        if (engineTags != null) {
+            val tagTitle = engineTags.title?.trim()?.takeIf { it.isNotEmpty() }
+            val nameArtist = fromName?.artist?.takeIf { tagTitle == null || fromName.title.equals(tagTitle, ignoreCase = true) }
+            return LocalAudioMetadata(
+                title = tagTitle ?: fromName?.title ?: context.getString(R.string.unknown),
+                artist = engineTags.artist?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: engineTags.albumArtist?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: nameArtist
+                    ?: UnknownLocalArtist,
+                album = engineTags.album?.trim()?.takeIf { it.isNotEmpty() },
+                durationSeconds = (engineTags.durationMs / 1000).toInt(),
+                mimeType = context.contentResolver.getType(uri),
+                bitrate = null,
+                sampleRate = engineTags.sampleRate,
+                embeddedArtwork = engineTags.artwork,
+                albumArtist = engineTags.albumArtist?.trim()?.takeIf { it.isNotEmpty() },
+                trackNumber = engineTags.trackNumber,
+                discNumber = engineTags.discNumber,
+                year = engineTags.year,
+                genre = cleanGenre(engineTags.genre),
+            )
+        }
+    }
     val retriever = MediaMetadataRetriever()
     return try {
         retriever.setDataSource(context, uri)

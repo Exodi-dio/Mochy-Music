@@ -123,6 +123,9 @@ suspend fun importLocalAudio(
                 mimeType.contains("opus") || mimeType.contains("ogg") -> "opus"
                 isMp4(mimeType) || mimeType.contains("aac") -> "mp4a.40.2"
                 mimeType.contains("wav") -> "pcm"
+                // the local format engine's containers (aiff, ape, wavpack, dsd, tta, musepack...), named by their container
+                com.mochyy.mochymusic.playback.formats.LocalFormatEngine.handles(context, uri) ->
+                    uri.lastPathSegment?.substringAfterLast('.')?.lowercase() ?: "pcm"
                 else -> "mp3"
             }
             upsert(

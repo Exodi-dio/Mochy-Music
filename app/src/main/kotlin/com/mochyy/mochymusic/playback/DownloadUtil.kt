@@ -398,7 +398,7 @@ constructor(
         scope.launch {
             var wasOffline = false
             context.dataStore.data
-                .map { it[OfflineModeKey] ?: false }
+                .map { it[OfflineModeKey] ?: true }
                 .distinctUntilChanged()
                 .collect { offline ->
                     kotlinx.coroutines.withContext(Dispatchers.Main) {

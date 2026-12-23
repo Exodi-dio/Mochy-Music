@@ -233,7 +233,7 @@ class App : Application(), SingletonImageLoader.Factory {
             var lastStreamBackend: StreamBackend? = null
 
             dataStore.data.collect { prefs ->
-                val offline = prefs[OfflineModeKey] ?: false
+                val offline = prefs[OfflineModeKey] ?: true
                 if (!initialized || offline != lastOffline) {
                     lastOffline = offline
                     com.mochyy.mochymusic.utils.OfflineMode.set(offline)

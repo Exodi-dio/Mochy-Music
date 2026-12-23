@@ -276,7 +276,7 @@ private fun languageItem(): SettingsItem {
 
 @Composable
 private fun networkItems(navController: NavController): List<SettingsItem> {
-    val (offlineMode, onOfflineModeChange) = rememberPreference(OfflineModeKey, defaultValue = false)
+    val (offlineMode, onOfflineModeChange) = rememberPreference(OfflineModeKey, defaultValue = true)
     val (dataSaver, onDataSaverChange) = rememberPreference(DataSaverKey, defaultValue = false)
     val (dataSaverMobileOnly, onDataSaverMobileOnlyChange) = rememberPreference(DataSaverMobileOnlyKey, defaultValue = true)
     val (proxyOn) = rememberPreference(ProxyEnabledKey, defaultValue = false)

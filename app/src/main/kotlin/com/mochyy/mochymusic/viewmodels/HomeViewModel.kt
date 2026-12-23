@@ -143,6 +143,12 @@ class HomeViewModel @Inject constructor(
 
     val recentlyPlayed = MutableStateFlow<List<LocalItem>?>(null)
 
+    // local music shelves for a local-first home: the newest files on the phone, their artists and their albums
+    val localRecentlyAdded = MutableStateFlow<List<Song>?>(null)
+    val localArtists = MutableStateFlow<List<com.mochyy.mochymusic.db.entities.Artist>?>(null)
+    val localAlbums = MutableStateFlow<List<Album>?>(null)
+    val localLiked = MutableStateFlow<List<Song>?>(null)
+
     val mostPlayedSongsForHome = MutableStateFlow<List<Song>?>(null)
 
     val recentHistorySongs = MutableStateFlow<List<Song>?>(null)
@@ -716,12 +722,31 @@ class HomeViewModel @Inject constructor(
                     .filter { it.artist.isYouTubeArtist && it.artist.thumbnailUrl != null }.shuffled().take(5)
             }
             val playlistsDef = async(Dispatchers.IO) { database.playlistsByUpdatedDateAsc().first() }
+            // local music shelves, from the phone's own files
+            val localSongsDef = async(Dispatchers.IO) {
+                database.localSongs(com.mochyy.mochymusic.constants.SongSortType.CREATE_DATE, true).first()
+                    .filterVideoSongs(hideVideoSongs)
+            }
+            val localArtistsDef = async(Dispatchers.IO) {
+                database.artists(com.mochyy.mochymusic.constants.ArtistSortType.PLAY_TIME, true).first()
+                    .filter { it.artist.isLocal && it.songCount > 0 }
+            }
+            val localAlbumsDef = async(Dispatchers.IO) {
+                database.albums(com.mochyy.mochymusic.constants.AlbumSortType.CREATE_DATE, true).first()
+                    .filter { it.album.isLocal && it.album.songCount > 0 }
+            }
 
             forgottenFavorites.value = forgottenDef.await()
             val keepListeningSongs = keepSongsDef.await()
             val keepListeningAlbums = keepAlbumsDef.await()
             val keepListeningArtists = keepArtistsDef.await()
             val playlists = playlistsDef.await()
+            // local shelves: newest files, most played local artists/albums, liked local songs
+            val localSongs = localSongsDef.await()
+            localRecentlyAdded.value = localSongs.take(20)
+            localArtists.value = localArtistsDef.await()
+            localAlbums.value = localAlbumsDef.await()
+            localLiked.value = localSongs.filter { it.song.liked }.take(20)
 
             val mostPlayedSongsIds = keepListeningSongs.map { it.id }
             val matchingPlaylistIds = if (picksOn && mostPlayedSongsIds.isNotEmpty()) {
@@ -1070,7 +1095,7 @@ class HomeViewModel @Inject constructor(
         loadLocalDataPhase()
         isLoading.value = false
 
-        val offlineMode = context.dataStore.get(OfflineModeKey, false)
+        val offlineMode = context.dataStore.get(OfflineModeKey, true)
         val hasCatalog = CatalogBackend.isAvailable.value
         val activeService = ServiceHomeProvider.activeHomeModule()
         activeHomeServiceName.value = activeService?.info?.name
@@ -1275,7 +1300,7 @@ class HomeViewModel @Inject constructor(
             lastLoadAt = SystemClock.elapsedRealtime()
             artistPages.clear()
             loadLocalDataPhase()
-            if (context.dataStore.get(OfflineModeKey, false)) return
+            if (context.dataStore.get(OfflineModeKey, true)) return
             if (ServiceHomeProvider.isHomeActive()) {
                 loadServiceHomePhase()
                 return

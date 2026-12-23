@@ -77,7 +77,7 @@ class AppManagerViewModel @Inject constructor(
     val packs = registry.installedPacks
     val entries = registry.entries
 
-    val offline: StateFlow<Boolean> = context.dataStore.data.map { it[OfflineModeKey] ?: false }
+    val offline: StateFlow<Boolean> = context.dataStore.data.map { it[OfflineModeKey] ?: true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private class Prefs(

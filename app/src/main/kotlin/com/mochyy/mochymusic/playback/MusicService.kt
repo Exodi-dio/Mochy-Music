@@ -4671,7 +4671,13 @@ class MusicService :
 
     private fun createDataSourceFactory(): DataSource.Factory {
         // songs already on the phone are read straight from their file; only what comes over the network goes through the caches
-        val upstream = LocalBypassDataSource.Factory(DefaultDataSource.Factory(this), createCacheDataSource())
+        // a local file media3 cannot open (aiff, ape, wavpack, dsd...) is decoded by the local format engine as pcm
+        val upstream = LocalBypassDataSource.Factory(
+            DefaultDataSource.Factory(this),
+            createCacheDataSource(),
+            com.mochyy.mochymusic.playback.formats.DecodedAudioDataSource.Factory(this),
+            { uri -> com.mochyy.mochymusic.playback.formats.LocalFormatEngine.handles(this, uri) },
+        )
         return ResolvingDataSource.Factory(upstream) { dataSpec ->
             // a stream a module or backend resolved to a real url has no media id, so its fetched as it is
             val mediaId = dataSpec.key ?: run {

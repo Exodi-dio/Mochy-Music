@@ -76,6 +76,18 @@ internal fun LazyListScope.libraryLocalTab(
                     LibraryCardEntry(stringResource(R.string.library_recently_added), data.songs.size, data.songs.drop(2).take(2).map { it.song.thumbnailUrl }, {
                         navController.navigate("library/local/added")
                     }),
+                    LibraryCardEntry(stringResource(R.string.albums), data.albums.size, data.albums.take(4).map { it.thumbnailUrl }, {
+                        navController.navigate("library/local/albums")
+                    }),
+                    LibraryCardEntry(stringResource(R.string.artists), data.artists.size, data.artists.take(4).map { it.artist.thumbnailUrl }, {
+                        navController.navigate("library/local/artists")
+                    }, roundCovers = true),
+                    LibraryCardEntry(stringResource(R.string.playlists), data.playlists.size, data.playlists.take(2).flatMap { it.thumbnails }, {
+                        navController.navigate("library/local/playlists")
+                    }),
+                    LibraryCardEntry(stringResource(R.string.liked), data.liked.size, data.songs.take(4).map { it.song.thumbnailUrl }, {
+                        navController.navigate("auto_playlist/local_liked")
+                    }),
                 ),
             )
         }

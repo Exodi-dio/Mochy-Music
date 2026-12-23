@@ -25,6 +25,10 @@ enum class HomeCategorySlot(
     MusicVideos("music_videos", R.string.music_videos_for_you, R.drawable.slow_motion_video),
     AllTimeHits("all_time_hits", R.string.all_time_hits, R.drawable.ic_np_star_filled),
     DiscoverFeed("feed", R.string.home_section_discover_feed, R.drawable.discover_tune),
+    LocalRecentlyAdded("local_recently_added", R.string.library_recently_added, R.drawable.library_music),
+    LocalArtists("local_artists", R.string.artists, R.drawable.artist),
+    LocalAlbums("local_albums", R.string.albums, R.drawable.album),
+    LocalLiked("local_liked", R.string.liked, R.drawable.favorite),
     ;
 
     companion object {
@@ -66,6 +70,10 @@ fun HomeSection.toSlot(): HomeCategorySlot = when (this) {
     HomeSection.MusicVideos -> HomeCategorySlot.MusicVideos
     HomeSection.AllTimeHits -> HomeCategorySlot.AllTimeHits
     HomeSection.RecommendedForYou -> HomeCategorySlot.Recommendations
+    HomeSection.LocalRecentlyAdded -> HomeCategorySlot.LocalRecentlyAdded
+    HomeSection.LocalArtists -> HomeCategorySlot.LocalArtists
+    HomeSection.LocalAlbums -> HomeCategorySlot.LocalAlbums
+    HomeSection.LocalLiked -> HomeCategorySlot.LocalLiked
     is HomeSection.Category -> HomeCategorySlot.Recommendations
     is HomeSection.HomePageSection -> HomeCategorySlot.DiscoverFeed
 }

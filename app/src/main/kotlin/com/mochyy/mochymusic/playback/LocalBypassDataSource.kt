@@ -13,6 +13,9 @@ import androidx.media3.datasource.TransferListener
 class LocalBypassDataSource(
     private val local: DataSource,
     private val cached: DataSource,
+    // the local format engine: opens the containers media3 has no extractor for (aiff, ape, wavpack, dsd...) as pcm
+    private val engine: DataSource? = null,
+    private val engineHandles: ((Uri) -> Boolean)? = null,
 ) : DataSource {
 
     private var opened: DataSource? = null
@@ -20,10 +23,15 @@ class LocalBypassDataSource(
     override fun addTransferListener(transferListener: TransferListener) {
         local.addTransferListener(transferListener)
         cached.addTransferListener(transferListener)
+        engine?.addTransferListener(transferListener)
     }
 
     override fun open(dataSpec: DataSpec): Long {
-        val source = if (isOnPhone(dataSpec.uri)) local else cached
+        val source = when {
+            engine != null && engineHandles?.invoke(dataSpec.uri) == true -> engine
+            isOnPhone(dataSpec.uri) -> local
+            else -> cached
+        }
         opened = source
         return source.open(dataSpec)
     }
@@ -46,8 +54,15 @@ class LocalBypassDataSource(
     class Factory(
         private val local: DataSource.Factory,
         private val cached: DataSource.Factory,
+        private val engineFactory: DataSource.Factory? = null,
+        private val engineHandles: ((Uri) -> Boolean)? = null,
     ) : DataSource.Factory {
-        override fun createDataSource(): DataSource = LocalBypassDataSource(local.createDataSource(), cached.createDataSource())
+        override fun createDataSource(): DataSource = LocalBypassDataSource(
+            local.createDataSource(),
+            cached.createDataSource(),
+            engineFactory?.createDataSource(),
+            engineHandles,
+        )
     }
 
     companion object {

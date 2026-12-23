@@ -14,13 +14,12 @@ object LocalFileNames {
     // what a file name says when the tags say nothing; artist is null when the name doesn't carry one
     data class Guess(val artist: String?, val title: String)
 
-    private val AudioExtensions = setOf("mp3", "m4a", "aac", "flac", "ogg", "opus", "wav", "wma", "alac", "aiff", "aif", "ape", "mka", "webm", "oga", "wv", "dsf", "dff", "amr", "3gp")
+    private val AudioExtensions = setOf("mp3", "m4a", "aac", "flac", "ogg", "opus", "wav", "wma", "alac", "aiff", "aif", "aifc", "ape", "mka", "webm", "oga", "wv", "wvc", "dsf", "dff", "amr", "3gp", "tta", "mpc", "mp+", "tak", "w64", "caf", "au", "snd", "ofr", "shn")
 
-    // audio the player has no reader for: these came in fine, then never played
-    private val UnplayableExtensions = setOf("wma", "aiff", "aif", "ape", "wv", "dsf", "dff")
+    // audio the player has no reader for: wma went in fine and never played, still left out; the local format engine covers aiff, ape, wavpack, dsd, tta, musepack, wave64, caf and au now
+    private val UnplayableExtensions = setOf("wma")
     private val UnplayableMimeTypes = setOf(
-        "audio/x-ms-wma", "audio/aiff", "audio/x-aiff", "audio/ape", "audio/x-ape", "audio/x-monkeys-audio",
-        "audio/wavpack", "audio/x-wavpack", "audio/dsf", "audio/x-dsf", "audio/dff", "audio/x-dff", "audio/x-dsd",
+        "audio/x-ms-wma", "audio/wma", "audio/x-wma",
     )
 
     // every lyrics file LyricsFileReader understands, from plain lrc to kugou's krc

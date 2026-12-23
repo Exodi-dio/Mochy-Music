@@ -468,6 +468,8 @@ dependencies {
     implementation(libs.media3.okhttp)
     // ffmpeg decodes alac (and flac, opus...) on phones that have no decoder of their own for it
     implementation(libs.media3.ffmpeg)
+    // pure kotlin decoders for the containers media3 cannot open: aiff, ape, wavpack, dsd (dsf/dff), tta, musepack
+    implementation(libs.kiteaudio.codec)
     // song share videos: decode the background, mix in the song, encode the mp4
     implementation(libs.media3.transformer)
     implementation(libs.media3.effect)
